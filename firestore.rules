@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    function isSuperAdmin() {
+      return isSignedIn() && getUserRole() == 'super_admin';
+    }
+
+    function isFinance() {
+      return isSignedIn() && getUserRole() == 'finance';
+    }
+
+    function isUser() {
+      return isSignedIn() && getUserRole() == 'user';
+    }
+
+    // Any approved user (not pending)
+    function isApprovedUser() {
+      return isSuperAdmin() || isFinance() || isUser() || getUserRole() == 'owner'; // Keep 'owner' for legacy compatibility if needed
+    }
+    
+    function isProjectOwner(projectId) {
+      return isSignedIn() && get(/databases/$(database)/documents/projects/$(projectId)).data.createdBy == request.auth.uid;
+    }
+
+    // Users
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if request.auth.uid == userId;
+      // Allow user to update themselves OR SuperAdmin
+      // Special case: Allow nateetorn@gmail.com to update self even if not yet super_admin (bootstrapping)
+      allow update: if request.auth.uid == userId || isSuperAdmin() || request.auth.token.email == 'nateetorn@gmail.com'; 
+      allow delete: if isSuperAdmin() || request.auth.token.email == 'nateetorn@gmail.com'; 
+    }
+
+    // Projects
+    match /projects/{projectId} {
+      allow read: if isApprovedUser(); 
+      allow create: if isApprovedUser();
+      
+      // Update Rules:
+      // 1. Super Admin: Always allowed
+      // 2. Finance: Always allowed (requested: "can edit status... and details")
+      // 3. Project Owner: Allowed if they created it (and maybe restrict status?) -> User said "User... create project... (edit other's no)"
+      allow update: if isSuperAdmin() || isFinance() || isProjectOwner(projectId);
+      
+      allow delete: if isSuperAdmin() || isProjectOwner(projectId);
+    }
+
+    // Transactions
+    match /transactions/{transactionId} {
+      allow read: if isApprovedUser();
+      // Super Admin and Finance can manage all transactions
+      // Data Owner can manage their own transactions (needs lookup, simplified to project checks usually, but here handled by UI mostly)
+      // For simplicity in rules: Allow if SuperAdmin OR Finance OR Owner of the Project
+      allow write: if isSuperAdmin() || isFinance() || 
+                   get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.createdBy == request.auth.uid;
+    }
+
+    // Payouts
+    match /payouts/{payoutId} {
+      allow read: if isApprovedUser();
+      allow create: if isApprovedUser(); // Users invoke payout creation via server logic simulation or direct write
+      // Only Finance and SuperAdmin can update status
+      allow update: if (isFinance() || isSuperAdmin())
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'slipUrl', 'paidAt']);
+      // Only SuperAdmin can delete payouts
+      allow delete: if isSuperAdmin();
+    }
+
+    // System Settings
+    match /settings/{settingId} {
+      allow read: if isSuperAdmin() || getUserRole() == 'owner';
+      allow write: if isSuperAdmin() || getUserRole() == 'owner';
+    }
+  }
+}

@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /slips/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null; // Ideally restrict to Finance role, but difficult in Storage rules without Custom Claims.
+      // For now allow auth users.
+    }
+  }
+}
