@@ -139,14 +139,14 @@ export default function FinancePage() {
     if (loading || loadingData) return <div className="flex h-screen items-center justify-center">กำลังโหลด...</div>;
 
     return (
-        <div className="min-h-screen bg-gray-50 py-8">
+        <div className="min-h-screen bg-gray-50 dark:bg-slate-950 py-8 transition-colors">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div className="mb-6">
-                    <Link href="/" className="text-indigo-600 hover:text-indigo-900">&larr; กลับหน้าหลัก</Link>
-                    <h1 className="text-3xl font-bold text-gray-900 mt-2">รายการรอจ่าย (Pending Payouts)</h1>
+                <div className="mb-8">
+                    <Link href="/" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 transition-colors flex items-center gap-1 text-sm font-medium mb-2">&larr; กลับหน้าหลัก</Link>
+                    <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100 tracking-tight">รายการรอจ่าย (Pending Payouts)</h1>
                 </div>
 
-                <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div className="bg-white dark:bg-slate-900 shadow-xl overflow-hidden sm:rounded-2xl border border-gray-200 dark:border-slate-800">
                     {payouts.length === 0 ? (
                         <div className="p-6 text-center text-gray-500">
                             ไม่มีรายการรอจ่าย
@@ -156,12 +156,12 @@ export default function FinancePage() {
                             {/* Mobile Card Layout */}
                             <div className="block sm:hidden">
                                 {payouts.map((p) => (
-                                    <div key={p.id} className="border-b border-gray-200 p-4 hover:bg-gray-50">
+                                    <div key={p.id} className="border-b border-gray-200 dark:border-slate-700 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors">
                                         <div className="space-y-2">
                                             <div className="flex justify-between items-start">
                                                 <div className="flex-1">
-                                                    <div className="text-xs text-gray-500 mb-1">โปรเจคต์</div>
-                                                    <Link href={`/project-view?id=${p.projectId}`} className="text-sm font-medium text-indigo-600 hover:text-indigo-900 hover:underline">
+                                                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">โปรเจคต์</div>
+                                                    <Link href={`/project-view?id=${p.projectId}`} className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 hover:underline">
                                                         {p.projectName}
                                                     </Link>
                                                 </div>
@@ -172,8 +172,8 @@ export default function FinancePage() {
                                             </div>
                                             <div className="flex justify-between items-center pt-2 border-t border-gray-100">
                                                 <div>
-                                                    <div className="text-xs text-gray-500">ยอดโอนสุทธิ</div>
-                                                    <div className="text-lg font-bold text-gray-900">{p.totalAmount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
+                                                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">ยอดโอนสุทธิ</div>
+                                                    <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">฿{p.totalAmount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
                                                 </div>
                                                 <button
                                                     onClick={() => handleOpenModal(p)}
@@ -191,29 +191,29 @@ export default function FinancePage() {
                             </div>
 
                             {/* Desktop Table Layout */}
-                            <table className="hidden sm:table min-w-full divide-y divide-gray-200">
-                                <thead className="bg-gray-50">
+                            <table className="hidden sm:table min-w-full divide-y-2 divide-gray-100 dark:divide-slate-700">
+                                <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">โปรเจคต์</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ผู้รับเงิน (Payee)</th>
-                                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">ยอดโอนสุทธิ</th>
-                                        <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">โปรเจคต์</th>
+                                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">ผู้รับเงิน (Payee)</th>
+                                        <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">ยอดโอนสุทธิ</th>
+                                        <th className="px-6 py-4 text-center text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
+                                <tbody className="bg-white dark:bg-slate-900 divide-y-2 divide-gray-100 dark:divide-slate-700">
                                     {payouts.map((p) => (
-                                        <tr key={p.id}>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                <Link href={`/project-view?id=${p.projectId}`} className="text-indigo-600 hover:text-indigo-900 hover:underline">
+                                        <tr key={p.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
+                                            <td className="px-6 py-5 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                                                <Link href={`/project-view?id=${p.projectId}`} className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
                                                     {p.projectName}
                                                 </Link>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{p.payeeName}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-bold">{p.totalAmount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                            <td className="px-6 py-5 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">{p.payeeName}</td>
+                                            <td className="px-6 py-5 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100 text-right font-bold">฿{p.totalAmount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                                            <td className="px-6 py-5 whitespace-nowrap text-center text-sm">
                                                 <button
                                                     onClick={() => handleOpenModal(p)}
-                                                    className="text-indigo-600 hover:text-indigo-900"
+                                                    className="px-4 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 font-semibold hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-all"
                                                 >
                                                     Mark as Paid
                                                 </button>
@@ -228,9 +228,12 @@ export default function FinancePage() {
 
                 {/* Modal */}
                 {selectedPayout && (
-                    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4 z-50">
-                        <div className="bg-white rounded-lg max-w-md w-full p-6">
-                            <h3 className="text-lg font-medium text-gray-900 mb-4">ยืนยันการโอนเงิน</h3>
+                    <div className="fixed inset-0 flex items-center justify-center p-4 z-50">
+                        {/* Backdrop with blur */}
+                        <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" onClick={handleCloseModal}></div>
+
+                        <div className="relative bg-white border border-gray-200 shadow-2xl rounded-2xl max-w-md w-full p-8 text-center">
+                            <h3 className="text-xl font-semibold text-gray-900 mb-6 tracking-tight">ยืนยันการโอนเงิน</h3>
                             <div className="space-y-4">
                                 <p className="text-sm text-gray-500">
                                     โอนให้: <span className="font-bold text-gray-900">{selectedPayout.payeeName}</span><br />
@@ -252,19 +255,19 @@ export default function FinancePage() {
                                     />
                                 </div>
                             </div>
-                            <div className="mt-6 flex justify-end gap-3">
+                            <div className="mt-8 flex justify-center gap-3">
                                 <button
                                     onClick={handleCloseModal}
-                                    className="bg-white border border-gray-300 rounded-md px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                                    className="flex-1 px-6 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-all"
                                 >
                                     ยกเลิก
                                 </button>
                                 <button
                                     onClick={handleUploadAndConfirm}
                                     disabled={processing}
-                                    className="bg-green-600 border border-transparent rounded-md px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                                    className="flex-1 px-6 py-2.5 bg-green-600 border border-transparent rounded-xl text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50 transition-all shadow-md active:scale-95"
                                 >
-                                    {processing ? "กำลังบันทึก..." : "ยืนยัน (Mark as Paid)"}
+                                    {processing ? "กำลังบันทึก..." : "ยืนยัน (Paid)"}
                                 </button>
                             </div>
                         </div>

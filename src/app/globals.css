@@ -27,6 +27,22 @@
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+
+  /* Tinted Backgrounds for Light Mode */
+  --bg-indigo-tint: #eef2ff;
+  /* indigo-50 */
+  --bg-blue-tint: #eff6ff;
+  /* blue-50 */
+  --bg-green-tint: #f0fdf4;
+  /* green-50 */
+  --bg-red-tint: #fef2f2;
+  /* red-50 */
+  --bg-orange-tint: #fff7ed;
+  /* orange-50 */
+  --bg-purple-tint: #faf5ff;
+  /* purple-50 */
+  --bg-yellow-tint: #fefce8;
+  /* yellow-50 */
 }
 
 /* Dark Mode */
@@ -56,14 +72,27 @@
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+
+  /* Tinted Backgrounds for Dark Mode (Subtle and readable) */
+  --bg-indigo-tint: rgba(79, 70, 229, 0.15);
+  --bg-blue-tint: rgba(37, 99, 235, 0.15);
+  --bg-green-tint: rgba(5, 150, 105, 0.15);
+  --bg-red-tint: rgba(220, 38, 38, 0.15);
+  --bg-orange-tint: rgba(234, 88, 12, 0.15);
+  --bg-purple-tint: rgba(147, 51, 234, 0.15);
+  --bg-yellow-tint: rgba(202, 138, 4, 0.15);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-emerald-800: #064e3b;
   --font-sans: var(--font-noto-sans-thai);
   --font-mono: var(--font-geist-mono);
 }
+
+/* Force Tailwind to use data-theme="dark" for the 'dark:' variant */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 body {
   background: var(--bg-secondary);
@@ -110,6 +139,46 @@ body {
 
 .border-gray-300 {
   border-color: var(--border-hover) !important;
+}
+
+/* Tinted background overrides for theme consistency */
+.bg-indigo-50 {
+  background-color: var(--bg-indigo-tint) !important;
+}
+
+.bg-blue-50 {
+  background-color: var(--bg-blue-tint) !important;
+}
+
+.bg-green-50 {
+  background-color: var(--bg-green-tint) !important;
+}
+
+.bg-red-50 {
+  background-color: var(--bg-red-tint) !important;
+}
+
+.bg-orange-50 {
+  background-color: var(--bg-orange-tint) !important;
+}
+
+.bg-yellow-50 {
+  background-color: var(--bg-yellow-tint) !important;
+}
+
+.bg-purple-50 {
+  background-color: var(--bg-purple-tint) !important;
+}
+
+/* Soften Font Weights */
+.font-bold {
+  font-weight: 600 !important;
+  /* Standardize bold to semibold for a cleaner look */
+}
+
+.font-black {
+  font-weight: 700 !important;
+  /* Standardize black to bold */
 }
 
 /* Ensure inputs have visible text color */

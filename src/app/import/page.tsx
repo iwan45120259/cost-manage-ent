@@ -247,42 +247,42 @@ export default function ImportPage() {
             <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                 {/* Header */}
                 <div className="mb-6">
-                    <Link href="/" className="text-indigo-600 hover:text-indigo-900">&larr; กลับหน้าหลัก</Link>
-                    <h1 className="text-3xl font-bold text-gray-900 mt-2">นำเข้าข้อมูล (Import Data)</h1>
+                    <Link href="/" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 transition-colors">&larr; กลับหน้าหลัก</Link>
+                    <h1 className="text-3xl font-semibold text-gray-900 mt-2">นำเข้าข้อมูล (Import Data)</h1>
                     <p className="text-sm text-gray-500 mt-1">นำเข้าข้อมูลจาก Excel/Google Sheets</p>
                 </div>
 
                 {/* Mode Selection */}
                 {step === 'upload' && (
-                    <div className="bg-white shadow rounded-lg p-6 mb-6">
-                        <h2 className="text-lg font-medium text-gray-900 mb-4">เลือกโหมดการนำเข้า</h2>
+                    <div className="bg-white shadow-xl border border-gray-200 rounded-2xl p-6 mb-6">
+                        <h2 className="text-lg font-semibold text-gray-900 mb-4">เลือกโหมดการนำเข้า</h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                             <button
                                 onClick={() => setMode('magic')}
-                                className={`p-4 border-2 rounded-lg text-left transition-all ${mode === 'magic'
-                                    ? 'border-indigo-600 bg-indigo-50'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                className={`p-5 border-2 rounded-xl text-left transition-all group ${mode === 'magic'
+                                    ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-500/20'
+                                    : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
                                     }`}
                             >
                                 <div className="flex items-center gap-2 mb-2">
-                                    <span className="text-2xl">✨</span>
+                                    <span className="text-2xl group-hover:scale-110 transition-transform">✨</span>
                                     <h3 className="font-semibold text-gray-900">AI Magic Import</h3>
                                 </div>
                                 <p className="text-sm text-gray-600">
                                     AI จะช่วยดึงข้อมูลและสร้างรายการให้คุณตรวจสอบ (ไม่ต้องจับคู่คอลัมน์)
                                 </p>
-                                <div className="mt-2 text-xs text-indigo-600 font-medium">★ ใหม่! แนะนำสูงสุด</div>
+                                <div className="mt-3 text-xs text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-wider">★ ใหม่! แนะนำสูงสุด</div>
                             </button>
 
                             <button
                                 onClick={() => setMode('smart')}
-                                className={`p-4 border-2 rounded-lg text-left transition-all ${mode === 'smart'
-                                    ? 'border-indigo-600 bg-indigo-50'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                className={`p-5 border-2 rounded-xl text-left transition-all group ${mode === 'smart'
+                                    ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-500/20'
+                                    : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
                                     }`}
                             >
                                 <div className="flex items-center gap-2 mb-2">
-                                    <span className="text-2xl">🪄</span>
+                                    <span className="text-2xl group-hover:scale-110 transition-transform">🪄</span>
                                     <h3 className="font-semibold text-gray-900">Smart Mapping</h3>
                                 </div>
                                 <p className="text-sm text-gray-600">
@@ -292,9 +292,9 @@ export default function ImportPage() {
 
                             <button
                                 onClick={() => setMode('standard')}
-                                className={`p-4 border-2 rounded-lg text-left transition-all ${mode === 'standard'
-                                    ? 'border-indigo-600 bg-indigo-50'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                className={`p-5 border-2 rounded-xl text-left transition-all group ${mode === 'standard'
+                                    ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-500/20'
+                                    : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
                                     }`}
                             >
                                 <div className="flex items-center gap-2 mb-2">
@@ -526,9 +526,11 @@ export default function ImportPage() {
                 )}
 
                 {/* Help Section */}
-                <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h3 className="text-sm font-medium text-blue-900 mb-2">💡 วิธีการใช้งาน</h3>
-                    <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
+                <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-5 shadow-sm">
+                    <h3 className="text-base font-semibold text-blue-900 flex items-center gap-2 mb-3">
+                        <span className="text-xl">💡</span> วิธีการใช้งาน
+                    </h3>
+                    <ul className="text-sm text-blue-700 space-y-2 list-disc list-inside">
                         <li><strong>Smart Import:</strong> ใช้กับไฟล์ที่มีคอลัมน์ต่างจากมาตรฐาน (แนะนำ)</li>
                         <li><strong>Standard Import:</strong> ใช้กับไฟล์ที่มีคอลัมน์ตรงตามรูปแบบมาตรฐาน</li>
                         <li>รองรับไฟล์ CSV และ Excel (.xlsx, .xls)</li>

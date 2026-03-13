@@ -2,12 +2,13 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { getProjects, updateUserRole, updateProject, deleteProject, deleteProjectWithValidation, deleteProjectCascade, getAllUsers } from "@/lib/firestore";
+import { getProjects, updateUserRole, updateProject, deleteProject, deleteProjectWithValidation, deleteProjectCascade, getAllUsers, softDeleteProject } from "@/lib/firestore";
 import Link from "next/link";
 import { Timestamp } from "firebase/firestore";
 import DashboardCharts from '@/components/DashboardCharts';
 import { useModal } from "@/context/ModalContext";
 import AdvancedFilters from '@/components/AdvancedFilters';
+import { Trash2 } from "lucide-react";
 
 // ... (Interfaces and Helpers remain the same) ...
 interface Project {
@@ -124,24 +125,24 @@ export default function DashboardPage() {
     }
 
     // Build confirmation message
-    let confirmMessage = `คุณแน่ใจหรือไม่ที่จะลบโปรเจกต์ "${project.projectName}"?`;
+    let confirmMessage = `คุณแน่ใจหรือไม่ที่จะย้ายโปรเจกต์ "${project.projectName}" ไปที่ถังขยะ?`;
     if (validation.completedPayouts && validation.completedPayouts > 0) {
       confirmMessage += `\n\n⚠️ โปรเจกต์นี้มีรายการจ่ายเงินที่เสร็จสิ้นแล้ว ${validation.completedPayouts} รายการ`;
     }
-    confirmMessage += `\n\nการกระทำนี้จะลบ:\n- โปรเจกต์\n- รายการรับ-จ่ายทั้งหมด\n- รายการจ่ายเงินทั้งหมด\n\nและไม่สามารถย้อนกลับได้`;
+    confirmMessage += `\n\nโปรเจกต์จะถูกเก็บไว้ในถังขยะและสามารถกู้คืนได้ตามระยะเวลาที่กำหนด`;
 
     showModal('confirm', {
-      title: "ยืนยันการลบโปรเจกต์",
+      title: "ย้ายไปที่ถังขยะ",
       message: confirmMessage,
-      confirmText: "ลบโปรเจกต์",
+      confirmText: "ย้ายไปถังขยะ",
       isDestructive: true,
       onConfirm: async () => {
         try {
-          await deleteProjectCascade(project.id);
+          await softDeleteProject(project.id, user?.uid, user?.email || undefined);
           setProjects(prev => prev.filter(p => p.id !== project.id));
           showModal('success', {
-            title: "สำเร็จ",
-            message: `ลบโปรเจกต์ "${project.projectName}" และข้อมูลที่เกี่ยวข้องทั้งหมดเรียบร้อยแล้ว`
+            title: "ย้ายสำเร็จ",
+            message: `ย้ายโปรเจกต์ "${project.projectName}" ไปที่ถังขยะเรียบร้อยแล้ว`
           });
         } catch (error) {
           console.error(error);
@@ -170,7 +171,7 @@ export default function DashboardPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">รอการอนุมัติ (Waiting for Approval)</h2>
+              <h2 className="text-2xl font-semibold text-gray-900 mb-2">รอการอนุมัติ (Waiting for Approval)</h2>
               <p className="text-gray-500 max-w-md mx-auto">
                 บัญชีของคุณกำลังรอการตรวจสอบจากผู้ดูแลระบบ กรุณาติดต่อ Admin เพื่อขอสิทธิ์การใช้งาน
               </p>
@@ -182,7 +183,7 @@ export default function DashboardPage() {
             <div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">แผงควบคุม (Dashboard)</h2>
+                  <h2 className="text-2xl font-semibold text-gray-900 tracking-tight">แผงควบคุม (Dashboard)</h2>
                   <p className="text-sm text-gray-500 mt-1">ภาพรวมโครงการและการเงิน</p>
                 </div>
                 <div className="w-full grid grid-cols-2 sm:flex sm:flex-wrap gap-3">
@@ -234,6 +235,14 @@ export default function DashboardPage() {
                       สร้างใหม่
                     </div>
                   </Link>
+                  {role && role !== 'pending' && (
+                    <Link href="/trash" className="block w-full sm:w-auto">
+                      <div className="flex justify-center items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md shadow-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all">
+                        <Trash2 className="-ml-1 mr-2 h-5 w-5 text-gray-400" />
+                        ถังขยะ
+                      </div>
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -248,12 +257,24 @@ export default function DashboardPage() {
 
                 return (
                   <div className="mt-10">
-                    <h3 className="text-lg font-medium leading-6 text-gray-900 flex items-center gap-2 mb-4">
-                      <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
-                      </svg>
-                      รายการโปรเจกต์ (Projects)
-                    </h3>
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                      <h3 className="text-lg font-bold leading-6 text-gray-900 dark:text-white flex items-center gap-2 tracking-tight">
+                        <svg className="w-5 h-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                        </svg>
+                        รายการโปรเจกต์ (Projects)
+                      </h3>
+
+                      {role && role !== 'pending' && (
+                        <Link
+                          href="/trash"
+                          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 rounded-xl transition-all shadow-sm hover:shadow-md group"
+                        >
+                          <Trash2 className="w-4 h-4 text-gray-400 group-hover:text-red-500 transition-colors" />
+                          <span>ถังขยะ (Trash Bin)</span>
+                        </Link>
+                      )}
+                    </div>
                     <AdvancedFilters
                       searchQuery={searchQuery}
                       setSearchQuery={setSearchQuery}
@@ -285,7 +306,7 @@ export default function DashboardPage() {
                 );
               })()}
 
-              <div className="bg-white shadow overflow-hidden sm:rounded-lg border border-gray-200">
+              <div className="bg-white shadow-xl overflow-hidden sm:rounded-2xl border border-gray-200">
                 {loadingProjects ? (
                   <div className="text-center p-12">
                     <svg className="animate-spin h-8 w-8 text-indigo-500 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -357,7 +378,7 @@ export default function DashboardPage() {
                             <tr key={project.id} className="hover:bg-gray-50 transition-colors">
                               <td className="px-6 py-4 whitespace-nowrap">
                                 <Link href={`/project-view?id=${project.id}`} className="block group">
-                                  <div className="text-sm font-bold text-gray-900 group-hover:text-indigo-600">{project.projectName}</div>
+                                  <div className="text-sm font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors">{project.projectName}</div>
                                   <div className="text-xs text-gray-600 flex items-center gap-1 mt-1">
                                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -367,9 +388,11 @@ export default function DashboardPage() {
                                 </Link>
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap">
-                                <span className={`px-2.5 py-0.5 inline-flex text-xs font-medium rounded-full ${project.status === 'completed' ? 'bg-green-100 text-green-800' :
-                                  project.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                    'bg-gray-100 text-gray-800'
+                                <span className={`px-2.5 py-1 inline-flex text-xs font-semibold rounded-full uppercase tracking-wider ${project.status === 'completed'
+                                  ? 'bg-green-100 text-green-800 border border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800'
+                                  : project.status === 'pending'
+                                    ? 'bg-indigo-100 text-indigo-800 border border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400 dark:border-indigo-800'
+                                    : 'bg-yellow-100 text-yellow-800 border border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
                                   }`}>
                                   {project.status === 'draft' ? 'Draft' : project.status === 'pending' ? 'รอโอนเงิน' : 'เสร็จสิ้น'}
                                 </span>
@@ -440,9 +463,11 @@ export default function DashboardPage() {
                                     </p>
                                   </div>
                                   <div className="ml-2 flex-shrink-0 flex items-center gap-2">
-                                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${project.status === 'completed' ? 'bg-green-100 text-green-800' :
-                                      project.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                        'bg-gray-100 text-gray-800'
+                                    <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full uppercase tracking-wider ${project.status === 'completed'
+                                      ? 'bg-green-100 text-green-800 border border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800'
+                                      : project.status === 'pending'
+                                        ? 'bg-indigo-100 text-indigo-800 border border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400 dark:border-indigo-800'
+                                        : 'bg-yellow-100 text-yellow-800 border border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
                                       }`}>
                                       {project.status === 'draft' ? 'Draft' : project.status === 'pending' ? 'รอ' : 'เสร็จ'}
                                     </span>

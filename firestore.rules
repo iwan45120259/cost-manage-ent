@@ -79,8 +79,8 @@ service cloud.firestore {
 
     // System Settings
     match /settings/{settingId} {
-      allow read: if isSuperAdmin() || getUserRole() == 'owner';
-      allow write: if isSuperAdmin() || getUserRole() == 'owner';
+      allow read: if isSuperAdmin() || isFinance() || isUser() || getUserRole() == 'owner';
+      allow write: if isSuperAdmin() || isFinance() || getUserRole() == 'owner';
     }
   }
 }

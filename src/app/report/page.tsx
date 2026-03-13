@@ -265,17 +265,12 @@ export default function ReportPage() {
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
                     <div>
-                        <Link href="/" className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1 mb-2">
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                            </svg>
-                            กลับหน้าหลัก
-                        </Link>
-                        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">รายงานสรุป (Financial Report)</h1>
+                        <Link href="/" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 transition-colors flex items-center gap-1 text-sm font-medium mb-2">&larr; กลับหน้าหลัก</Link>
+                        <h1 className="text-3xl font-semibold text-gray-900 tracking-tight">รายงานสรุป (Financial Report)</h1>
                     </div>
                     <button
                         onClick={handleExportCSV}
-                        className="w-full sm:w-auto bg-green-600 text-white px-4 py-2 rounded-md shadow-sm hover:bg-green-700 flex items-center justify-center gap-2 text-sm font-medium transition-colors"
+                        className="w-full sm:w-auto bg-green-600 text-white px-6 py-2.5 rounded-xl shadow-md hover:bg-green-700 flex items-center justify-center gap-2 text-sm font-medium transition-all active:scale-95"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         ส่งออก CSV (Export)
@@ -283,7 +278,7 @@ export default function ReportPage() {
                 </div>
 
                 {/* Filters */}
-                <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
+                <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 mb-8">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">ปี (Year)</label>
@@ -344,28 +339,28 @@ export default function ReportPage() {
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative overflow-hidden group">
-                        <div className="absolute right-0 top-0 h-full w-1 bg-indigo-500"></div>
-                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">รายรับรวม (Revenue)</p>
-                        <p className="text-3xl font-bold text-indigo-600 mt-2">฿{totalRevenue.toLocaleString()}</p>
+                    <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 relative overflow-hidden group">
+                        <div className="absolute right-0 top-0 h-full w-1.5 bg-indigo-500"></div>
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">รายรับรวม (Revenue)</p>
+                        <p className="text-3xl font-semibold text-indigo-600 mt-2 tracking-tight">฿{totalRevenue.toLocaleString()}</p>
                     </div>
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative overflow-hidden group">
-                        <div className="absolute right-0 top-0 h-full w-1 bg-red-500"></div>
-                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">ต้นทุนรวม (Cost)</p>
-                        <p className="text-3xl font-bold text-red-600 mt-2">฿{totalCost.toLocaleString()}</p>
+                    <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 relative overflow-hidden group">
+                        <div className="absolute right-0 top-0 h-full w-1.5 bg-red-500"></div>
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">ต้นทุนรวม (Cost)</p>
+                        <p className="text-3xl font-semibold text-red-600 mt-2 tracking-tight">฿{totalCost.toLocaleString()}</p>
                     </div>
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative overflow-hidden group">
-                        <div className="absolute right-0 top-0 h-full w-1 bg-green-500"></div>
-                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">กำไรสุทธิ (Net Profit)</p>
-                        <p className="text-3xl font-bold text-green-600 mt-2">฿{paddingProfit.toLocaleString()}</p>
-                        <p className="text-xs text-green-600 mt-1 font-medium bg-green-50 inline-block px-2 py-0.5 rounded-full">
+                    <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 relative overflow-hidden group">
+                        <div className="absolute right-0 top-0 h-full w-1.5 bg-green-500"></div>
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">กำไรสุทธิ (Net Profit)</p>
+                        <p className="text-3xl font-semibold text-green-600 mt-2 tracking-tight">฿{paddingProfit.toLocaleString()}</p>
+                        <p className="text-xs text-green-600 mt-2 font-semibold bg-green-50 inline-block px-3 py-1 rounded-full border border-green-100">
                             {totalRevenue ? ((paddingProfit / totalRevenue) * 100).toFixed(1) : 0}% Margin
                         </p>
                     </div>
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative overflow-hidden group">
-                        <div className="absolute right-0 top-0 h-full w-1 bg-yellow-500"></div>
-                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">VAT ที่เก็บได้</p>
-                        <p className="text-3xl font-bold text-yellow-600 mt-2">฿{totalVatCollected.toLocaleString()}</p>
+                    <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 relative overflow-hidden group">
+                        <div className="absolute right-0 top-0 h-full w-1.5 bg-yellow-500"></div>
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">VAT ที่เก็บได้</p>
+                        <p className="text-3xl font-semibold text-yellow-600 mt-2 tracking-tight">฿{totalVatCollected.toLocaleString()}</p>
                     </div>
                 </div>
 
@@ -396,7 +391,7 @@ export default function ReportPage() {
                 </div>
 
                 {/* Tables */}
-                <div className="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                <div className="bg-white shadow-xl rounded-2xl border border-gray-200 overflow-hidden">
                     {activeTab === 'project' ? (
                         <>
                             {/* Mobile View: Cards */}
@@ -406,9 +401,11 @@ export default function ReportPage() {
                                         <Link href={`/project-view?id=${project.id}`} className="block">
                                             <div className="flex justify-between items-start mb-2">
                                                 <h3 className="text-sm font-semibold text-gray-900 hover:text-indigo-600">{project.projectName}</h3>
-                                                <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${project.status === 'completed' ? 'bg-green-100 text-green-800' :
-                                                    project.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                                        'bg-gray-100 text-gray-800'
+                                                <span className={`px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${project.status === 'completed'
+                                                    ? 'bg-green-100 text-green-800 border border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800'
+                                                    : project.status === 'pending'
+                                                        ? 'bg-indigo-100 text-indigo-800 border border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400 dark:border-indigo-800'
+                                                        : 'bg-yellow-100 text-yellow-800 border border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
                                                     }`}>
                                                     {project.status === 'draft' ? 'Draft' : project.status === 'pending' ? 'รอโอน' : 'เสร็จสิ้น'}
                                                 </span>
@@ -454,9 +451,11 @@ export default function ReportPage() {
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{project.ownerName}</td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${project.status === 'completed' ? 'bg-green-100 text-green-800' :
-                                                        project.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                                            'bg-gray-100 text-gray-800'
+                                                    <span className={`px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full uppercase tracking-wider ${project.status === 'completed'
+                                                        ? 'bg-green-100 text-green-800 border border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800'
+                                                        : project.status === 'pending'
+                                                            ? 'bg-indigo-100 text-indigo-800 border border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400 dark:border-indigo-800'
+                                                            : 'bg-yellow-100 text-yellow-800 border border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
                                                         }`}>
                                                         {project.status === 'draft' ? 'Draft' : project.status === 'pending' ? 'รอโอน' : 'เสร็จสิ้น'}
                                                     </span>

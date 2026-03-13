@@ -50,12 +50,12 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
     };
 
     return (
-        <div className="bg-white shadow-lg rounded-xl overflow-hidden flex flex-col h-full border border-gray-200">
+        <div className="bg-white shadow-lg rounded-xl overflow-hidden flex flex-col h-full border border-gray-200 dark:border-slate-700">
             {/* Header & Global Project Settings */}
-            <div className="px-6 py-5 border-b border-gray-200 bg-white flex flex-col gap-4">
+            <div className="px-6 py-5 border-b border-gray-200 dark:border-slate-700 bg-white flex flex-col gap-4">
                 <div className="flex justify-between items-center">
                     <div>
-                        <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                        <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2 tracking-tight">
                             <span className="text-2xl">✨</span> ตรวจสอบข้อมูล (Review Data)
                         </h2>
                         <p className="text-sm text-gray-500 mt-1">
@@ -65,7 +65,7 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                 </div>
 
                 {/* Global Project & Owner Settings */}
-                <div className="bg-indigo-50/50 p-4 rounded-lg border border-indigo-100 flex flex-col md:flex-row gap-4">
+                <div className="bg-indigo-50 dark:bg-indigo-900/20 p-5 rounded-xl border border-indigo-100/50 dark:border-indigo-900/30 flex flex-col md:flex-row gap-5 shadow-sm">
                     <div className="flex-1">
                         <label className="block text-sm font-medium text-gray-700 mb-1">ชื่อโปรเจค (Project Name)</label>
                         <input
@@ -78,7 +78,7 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                 setTransactions(updated);
                             }}
                             placeholder="ระบุชื่อโปรเจคสำหรับรายการทั้งหมด..."
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-md focus:ring-indigo-500 focus:border-indigo-500 bg-white text-gray-900"
                         />
                     </div>
                     <div className="flex-1">
@@ -93,42 +93,42 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                 setTransactions(updated);
                             }}
                             placeholder="ระบุอีเมลเจ้าของงาน..."
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-md focus:ring-indigo-500 focus:border-indigo-500 bg-white text-gray-900"
                         />
                     </div>
                 </div>
             </div>
 
-            <div className="flex-1 overflow-auto bg-gray-50 relative">
-                <table className="min-w-full divide-y divide-gray-200 text-sm border-separate border-spacing-0">
-                    <thead className="bg-gray-100 sticky top-0 z-20 shadow-sm">
+            <div className="flex-1 overflow-auto bg-gray-50 dark:bg-slate-900 relative">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-800 text-sm border-separate border-spacing-0">
+                    <thead className="bg-gray-100 dark:bg-slate-800 sticky top-0 z-20 shadow-sm text-gray-900">
                         <tr>
-                            <th className="px-3 py-3 text-left font-semibold text-gray-600 w-10 border-b">#</th>
-                            <th className="px-3 py-3 text-left font-semibold text-gray-600 w-32 border-b">วันที่</th>
-                            <th className="px-3 py-3 text-left font-semibold text-gray-600 min-w-[200px] border-b">รายละเอียด (Description)</th>
-                            <th className="px-3 py-3 text-left font-semibold text-gray-600 w-40 border-b">Supplier/Payer</th>
+                            <th className="px-3 py-3 text-left font-semibold text-gray-600 w-10 border-b dark:border-slate-700">#</th>
+                            <th className="px-3 py-3 text-left font-semibold text-gray-600 w-32 border-b dark:border-slate-700">วันที่</th>
+                            <th className="px-3 py-3 text-left font-semibold text-gray-600 min-w-[200px] border-b dark:border-slate-700">รายละเอียด (Description)</th>
+                            <th className="px-3 py-3 text-left font-semibold text-gray-600 w-40 border-b dark:border-slate-700">Supplier/Payer</th>
 
                             {/* Cost Column Group */}
-                            <th className="px-3 py-3 text-left font-semibold text-red-700 bg-red-50 border-b w-48 border-l border-red-100">
+                            <th className="px-3 py-3 text-left font-semibold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-b dark:border-slate-700 w-48 border-l border-red-100/50 dark:border-red-900/30">
                                 ฝั่งต้นทุน (Cost)
                             </th>
 
                             {/* Revenue Column Group */}
-                            <th className="px-3 py-3 text-left font-semibold text-green-700 bg-green-50 border-b w-48 border-l border-green-100">
+                            <th className="px-3 py-3 text-left font-semibold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-b dark:border-slate-700 w-48 border-l border-green-100/50 dark:border-green-900/30">
                                 ฝั่งรายรับ (Revenue)
                             </th>
 
-                            <th className="px-2 py-3 text-center font-semibold text-gray-600 w-12 border-b">ลบ</th>
+                            <th className="px-2 py-3 text-center font-semibold text-gray-600 w-12 border-b dark:border-slate-700">ลบ</th>
                         </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
+                    <tbody className="bg-white divide-y divide-gray-100 dark:divide-slate-800 text-gray-900">
                         {transactions.map((tx, index) => {
                             const valid = isValid(tx);
                             const hasCost = (tx.cost || 0) > 0;
                             const hasRevenue = (tx.sellingPrice || 0) > 0;
 
                             return (
-                                <tr key={index} className={`group transition-colors ${!valid ? 'bg-red-50/30' : 'hover:bg-indigo-50/30'}`}>
+                                <tr key={index} className={`group transition-colors ${!valid ? 'bg-red-50/30 dark:bg-red-900/10' : 'hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10'}`}>
                                     <td className="px-3 py-3 text-gray-400 font-mono text-xs align-top pt-4">{index + 1}</td>
 
                                     {/* Date */}
@@ -137,7 +137,7 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                             type="date"
                                             value={tx.date}
                                             onChange={(e) => handleChange(index, 'date', e.target.value)}
-                                            className={`w-full px-2 py-1.5 rounded border border-gray-200 focus:ring-1 focus:ring-indigo-500 text-sm ${!tx.date ? 'border-red-300 bg-red-50' : ''}`}
+                                            className={`w-full px-2 py-1.5 rounded border border-gray-200 dark:border-slate-700 focus:ring-1 focus:ring-indigo-500 text-sm bg-white text-gray-900 ${!tx.date ? 'border-red-300 bg-red-50 dark:bg-red-900/20' : ''}`}
                                         />
                                     </td>
 
@@ -148,13 +148,13 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                             onChange={(e) => handleChange(index, 'description', e.target.value)}
                                             placeholder="รายละเอียด..."
                                             rows={2}
-                                            className="w-full px-2 py-1.5 rounded border border-gray-200 focus:ring-1 focus:ring-indigo-500 text-sm resize-none"
+                                            className="w-full px-2 py-1.5 rounded border border-gray-200 dark:border-slate-700 focus:ring-1 focus:ring-indigo-500 text-sm resize-none bg-white text-gray-900"
                                         />
                                         <div className="mt-1 flex gap-2">
                                             <select
                                                 value={tx.category}
                                                 onChange={(e) => handleChange(index, 'category', e.target.value)}
-                                                className="px-2 py-1 rounded border border-gray-200 text-xs text-gray-600 w-1/2"
+                                                className="px-2 py-1 rounded border border-gray-200 dark:border-slate-700 text-xs text-gray-600 bg-white w-1/2"
                                             >
                                                 <option value="quotation">ใบเสนอราคา</option>
                                                 <option value="billing_note">ใบวางบิล</option>
@@ -165,7 +165,7 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                             <select
                                                 value={tx.expenseType}
                                                 onChange={(e) => handleChange(index, 'expenseType', e.target.value as any)}
-                                                className={`px-2 py-1 rounded border border-gray-200 text-xs w-1/2 ${tx.expenseType === 'services' ? 'text-indigo-600 font-medium' : ''}`}
+                                                className={`px-2 py-1 rounded border border-gray-200 dark:border-slate-700 text-xs w-1/2 bg-white ${tx.expenseType === 'services' ? 'text-indigo-600 dark:text-indigo-400 font-medium' : ''}`}
                                             >
                                                 <option value="goods">สินค้า (Goods)</option>
                                                 <option value="services">บริการ (Services)</option>
@@ -180,33 +180,33 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                             value={tx.payer || ''}
                                             onChange={(e) => handleChange(index, 'payer', e.target.value)}
                                             placeholder={tx.expenseType === 'services' || hasCost ? 'ผู้รับเงิน...' : '-'}
-                                            className="w-full px-2 py-1.5 rounded border border-gray-200 focus:ring-1 focus:ring-indigo-500 text-sm"
+                                            className="w-full px-2 py-1.5 rounded border border-gray-200 dark:border-slate-700 focus:ring-1 focus:ring-indigo-500 text-sm bg-white text-gray-900"
                                         />
                                     </td>
 
                                     {/* COST SECTION */}
-                                    <td className="p-2 align-top bg-red-50/20 border-l border-red-100">
+                                    <td className="p-2 align-top bg-red-50/10 dark:bg-red-900/5 border-l border-red-100/30 dark:border-red-900/20">
                                         <input
                                             type="number"
                                             value={tx.cost || ''}
                                             onChange={(e) => handleChange(index, 'cost', parseFloat(e.target.value))}
                                             placeholder="0.00"
-                                            className={`w-full px-2 py-1.5 rounded border border-gray-200 focus:ring-1 focus:ring-red-500 text-right font-mono font-medium text-sm mb-2 ${hasCost ? 'text-red-700 bg-white' : 'bg-transparent'}`}
+                                            className={`w-full px-2 py-1.5 rounded border border-gray-200 dark:border-slate-700 focus:ring-1 focus:ring-red-500 text-right font-mono font-medium text-sm mb-2 ${hasCost ? 'text-red-700 dark:text-red-400 bg-white' : 'bg-transparent'}`}
                                         />
                                         <div className="flex flex-col gap-1">
-                                            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+                                            <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 cursor-pointer">
                                                 <input
                                                     type="checkbox"
                                                     checked={tx.includeVat !== false} // Default true
                                                     onChange={(e) => handleChange(index, 'includeVat', e.target.checked)}
-                                                    className="rounded border-gray-300 text-red-600 focus:ring-red-500 h-3.5 w-3.5"
+                                                    className="rounded border-gray-300 dark:border-slate-700 text-red-600 focus:ring-red-500 h-3.5 w-3.5"
                                                 />
                                                 มี VAT 7%
                                             </label>
                                             <select
                                                 value={tx.expenseWhtRate || 0}
                                                 onChange={(e) => handleChange(index, 'expenseWhtRate', parseFloat(e.target.value))}
-                                                className="text-xs border border-gray-200 rounded px-1 py-0.5 bg-white w-full"
+                                                className="text-xs border border-gray-200 dark:border-slate-700 rounded px-1 py-0.5 bg-white w-full text-gray-900"
                                             >
                                                 <option value={0}>ไม่มีหัก ณ ที่จ่าย</option>
                                                 <option value={1}>หัก 1% (ขนส่ง)</option>
@@ -217,30 +217,30 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                     </td>
 
                                     {/* REVENUE SECTION */}
-                                    <td className="p-2 align-top bg-green-50/20 border-l border-green-100">
+                                    <td className="p-2 align-top bg-green-50/10 dark:bg-green-900/5 border-l border-green-100/30 dark:border-green-900/20">
                                         <input
                                             type="number"
                                             value={tx.sellingPrice || ''}
                                             onChange={(e) => handleChange(index, 'sellingPrice', parseFloat(e.target.value))}
                                             placeholder="0.00"
-                                            className={`w-full px-2 py-1.5 rounded border border-gray-200 focus:ring-1 focus:ring-green-500 text-right font-mono font-medium text-sm mb-2 ${hasRevenue ? 'text-green-700 bg-white' : 'bg-transparent'}`}
+                                            className={`w-full px-2 py-1.5 rounded border border-gray-200 dark:border-slate-700 focus:ring-1 focus:ring-green-500 text-right font-mono font-medium text-sm mb-2 ${hasRevenue ? 'text-green-700 dark:text-green-400 bg-white' : 'bg-transparent'}`}
                                         />
                                         <div className="flex flex-col gap-1">
-                                            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+                                            <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 cursor-pointer">
                                                 <input
                                                     type="checkbox"
                                                     checked={tx.costIncludeVat !== false} // Reusing field/logic? Or need new one? Let's assume standard logic
                                                     onChange={(e) => handleChange(index, 'costIncludeVat', e.target.checked)}
-                                                    className="rounded border-gray-300 text-green-600 focus:ring-green-500 h-3.5 w-3.5"
+                                                    className="rounded border-gray-300 dark:border-slate-700 text-green-600 focus:ring-green-500 h-3.5 w-3.5"
                                                 />
                                                 คิด VAT 7%
                                             </label>
-                                            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+                                            <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 cursor-pointer">
                                                 <input
                                                     type="checkbox"
                                                     checked={tx.includeWht !== false}
                                                     onChange={(e) => handleChange(index, 'includeWht', e.target.checked)}
-                                                    className="rounded border-gray-300 text-green-600 focus:ring-green-500 h-3.5 w-3.5"
+                                                    className="rounded border-gray-300 dark:border-slate-700 text-green-600 focus:ring-green-500 h-3.5 w-3.5"
                                                 />
                                                 โดนหัก ณ ที่จ่าย
                                             </label>
@@ -251,7 +251,7 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                                     <td className="p-2 align-top text-center pt-4">
                                         <button
                                             onClick={() => handleDelete(index)}
-                                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-full transition-colors"
                                             title="ลบรายการ"
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -264,10 +264,10 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                         })}
                         {transactions.length === 0 && (
                             <tr>
-                                <td colSpan={8} className="px-6 py-12 text-center text-gray-500 bg-gray-50 flex-col">
+                                <td colSpan={8} className="px-6 py-12 text-center text-gray-500 bg-gray-50 dark:bg-slate-900 flex-col">
                                     <div className="flex flex-col items-center justify-center">
-                                        <svg className="w-12 h-12 text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                                        <p className="text-lg font-medium text-gray-900">ไม่พบรายการข้อมูล</p>
+                                        <svg className="w-12 h-12 text-gray-300 dark:text-slate-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                        <p className="text-lg font-medium text-gray-900 dark:text-gray-100">ไม่พบรายการข้อมูล</p>
                                         <p className="text-sm text-gray-500 mt-1">ลองอัปโหลดไฟล์ใหม่อีกครั้ง</p>
                                     </div>
                                 </td>
@@ -278,7 +278,7 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
             </div>
 
             {/* Footer with Summary */}
-            <div className="bg-white px-6 py-4 flex flex-col sm:flex-row justify-between items-center border-t border-gray-200 gap-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30">
+            <div className="bg-white dark:bg-slate-800 px-6 py-4 flex flex-col sm:flex-row justify-between items-center border-t border-gray-200 dark:border-slate-700 gap-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30">
                 <div className="flex gap-6 text-sm">
                     <div className="flex flex-col">
                         <span className="text-gray-500">จำนวนรายการ</span>
@@ -286,13 +286,13 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                     </div>
                     <div className="flex flex-col">
                         <span className="text-gray-500">ต้นทุนรวม (Cost)</span>
-                        <span className="font-semibold text-red-600 text-lg">
+                        <span className="font-semibold text-red-600 dark:text-red-400 text-lg">
                             {transactions.reduce((sum, tx) => sum + (Number(tx.cost) || 0), 0).toLocaleString()}
                         </span>
                     </div>
                     <div className="flex flex-col">
                         <span className="text-gray-500">รายรับรวม (Rev)</span>
-                        <span className="font-semibold text-green-600 text-lg">
+                        <span className="font-semibold text-green-600 dark:text-green-400 text-lg">
                             {transactions.reduce((sum, tx) => sum + (Number(tx.sellingPrice) || 0), 0).toLocaleString()}
                         </span>
                     </div>
@@ -301,7 +301,7 @@ export default function ReviewTable({ data, onConfirm, onCancel }: ReviewTablePr
                 <div className="flex gap-3 w-full sm:w-auto">
                     <button
                         onClick={onCancel}
-                        className="flex-1 sm:flex-none px-6 py-2.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                        className="flex-1 sm:flex-none px-6 py-2.5 border border-gray-300 dark:border-slate-600 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
                     >
                         ยกเลิก
                     </button>

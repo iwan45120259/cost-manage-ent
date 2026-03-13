@@ -104,19 +104,16 @@ export default function UsersPage() {
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <Link href="/" className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1 mb-2">
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                            </svg>
+                        <Link href="/" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 transition-colors flex items-center gap-1 text-sm font-medium mb-2">
                             ← กลับหน้า Dashboard
                         </Link>
-                        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">จัดการผู้ใช้งาน (User Management)</h1>
+                        <h1 className="text-3xl font-semibold text-gray-900 tracking-tight">จัดการผู้ใช้งาน (User Management)</h1>
                     </div>
                 </div>
 
-                <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-                    <div className="px-4 py-5 sm:px-6">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900">รายชื่อผู้ใช้งานทั้งหมด</h3>
+                <div className="bg-white shadow-xl overflow-hidden sm:rounded-2xl border border-gray-200">
+                    <div className="px-6 py-6 sm:px-8 border-b border-gray-100 bg-gray-50/50">
+                        <h3 className="text-xl leading-6 font-semibold text-gray-900 tracking-tight">รายชื่อผู้ใช้งานทั้งหมด</h3>
                         <p className="mt-1 max-w-2xl text-sm text-gray-500">จัดการสิทธิ์การเข้าถึงระบบ (Super Admin Only)</p>
                     </div>
                     <div className="border-t border-gray-200">
@@ -129,14 +126,14 @@ export default function UsersPage() {
                                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                             <div className="flex items-center w-full sm:w-auto">
                                                 <div className="flex-shrink-0">
-                                                    <span className={`inline-flex items-center justify-center h-10 w-10 rounded-full text-white font-bold ${u.role === 'pending' ? 'bg-yellow-500' : 'bg-gray-500'}`}>
+                                                    <span className={`inline-flex items-center justify-center h-12 w-12 rounded-2xl shadow-sm text-white font-bold text-lg ${u.role === 'pending' ? 'bg-yellow-500' : 'bg-slate-400'}`}>
                                                         {u.displayName ? u.displayName.charAt(0).toUpperCase() : "?"}
                                                     </span>
                                                 </div>
                                                 <div className="ml-4 flex-1 min-w-0">
-                                                    <div className="text-sm font-medium text-indigo-600 truncate">
+                                                    <div className="text-sm font-semibold text-gray-900 truncate tracking-tight">
                                                         {u.displayName || "No Name"}
-                                                        {u.role === 'pending' && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">New / Pending</span>}
+                                                        {u.role === 'pending' && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-yellow-100 text-yellow-800 border border-yellow-200">New / Pending</span>}
                                                     </div>
                                                     <div className="text-sm text-gray-500 truncate">{u.email}</div>
                                                 </div>

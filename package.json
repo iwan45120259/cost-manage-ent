@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
+    "@react-email/components": "^1.0.7",
+    "@react-email/render": "^2.0.4",
     "firebase": "^12.9.0",
     "lucide-react": "^0.564.0",
     "next": "16.1.6",
@@ -17,6 +19,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "recharts": "^3.7.0",
+    "resend": "^6.9.2",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

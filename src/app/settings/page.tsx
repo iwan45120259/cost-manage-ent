@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getSystemSettings, updateSystemSettings, SystemSettings } from "@/lib/firestore";
 import { exportAllData, downloadBackup, parseBackupFile, importBackupData } from "@/lib/backup";
 import { testGeminiConnection, TestResult } from "@/lib/gemini";
+import { clearOrphanTransactions } from "@/lib/clearOrphanTransactions";
 
 export default function SettingsPage() {
     const { user, role, loading } = useAuth();
@@ -15,10 +16,12 @@ export default function SettingsPage() {
     const [apiKey, setApiKey] = useState("");
     const [showApiKey, setShowApiKey] = useState(false);
     const [aiModel, setAiModel] = useState("gemini-1.5-flash"); // Default
+    const [autoPurgeDays, setAutoPurgeDays] = useState(30);
     const [saving, setSaving] = useState(false);
 
     // Backup State
     const [processing, setProcessing] = useState(false);
+    const [cleaning, setCleaning] = useState(false);
     const [backupFile, setBackupFile] = useState<File | null>(null);
 
     // Test AI State
@@ -46,6 +49,9 @@ export default function SettingsPage() {
                 if (data.geminiModel) {
                     setAiModel(data.geminiModel);
                 }
+                if (data.autoPurgeDays) {
+                    setAutoPurgeDays(data.autoPurgeDays);
+                }
             }
         }
         loadSettings();
@@ -61,7 +67,8 @@ export default function SettingsPage() {
         try {
             await updateSystemSettings({
                 geminiApiKey: apiKey,
-                geminiModel: aiModel
+                geminiModel: aiModel,
+                autoPurgeDays: autoPurgeDays
             }, user.uid);
 
             setMessage({ type: 'success', text: 'บันทึกการตั้งค่าเรียบร้อยแล้ว' });
@@ -170,6 +177,24 @@ export default function SettingsPage() {
         }
     };
 
+    const handleCleanTransactions = async () => {
+        if (!confirm('ระบบจะลบ Transactions ที่ไม่มีโปรเจกต์ (Orphan) ทั้งหมด คุณต้องการดำเนินการต่อหรือไม่?')) {
+            return;
+        }
+
+        setCleaning(true);
+        setMessage(null);
+        try {
+            const result = await clearOrphanTransactions();
+            setMessage({ type: 'success', text: `ทำความสะอาดสำเร็จ! ลบไปทั้งหมด ${result.deleted} รายการ` });
+            setTimeout(() => setMessage(null), 5000);
+        } catch (error: any) {
+            setMessage({ type: 'error', text: `เกิดข้อผิดพลาดในการทำความสะอาด: ${error.message}` });
+        } finally {
+            setCleaning(false);
+        }
+    };
+
     if (loading) {
         return <div className="flex h-screen items-center justify-center">กำลังโหลด...</div>;
     }
@@ -182,16 +207,16 @@ export default function SettingsPage() {
         <div className="min-h-screen bg-gray-50 py-8">
             <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
                 {/* Header */}
-                <div className="mb-6">
-                    <Link href="/" className="text-indigo-600 hover:text-indigo-900">&larr; กลับหน้าหลัก</Link>
-                    <h1 className="text-3xl font-bold text-gray-900 mt-2">ตั้งค่าระบบ (Settings)</h1>
-                    <p className="text-sm text-gray-600 mt-1">จัดการการตั้งค่ารวมของระบบ</p>
+                <div className="mb-8">
+                    <Link href="/" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 transition-colors flex items-center gap-1 text-sm font-medium mb-2">&larr; กลับหน้าหลัก</Link>
+                    <h1 className="text-3xl font-semibold text-gray-900 tracking-tight">ตั้งค่าระบบ (Settings)</h1>
+                    <p className="text-sm text-gray-500 mt-1">จัดการการตั้งค่ารวมและความปลอดภัยของระบบ</p>
                 </div>
 
-                <div className="bg-white shadow rounded-lg overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-                        <h2 className="text-lg font-medium text-gray-900">AI Configuration</h2>
-                        <p className="text-sm text-gray-600">ตั้งค่าการเชื่อมต่อกับ AI Service</p>
+                <div className="bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-200">
+                    <div className="px-8 py-6 border-b border-gray-200 bg-gray-50/50">
+                        <h2 className="text-xl font-semibold text-gray-900 tracking-tight">AI Configuration</h2>
+                        <p className="text-sm text-gray-500">ตั้งค่าการเชื่อมต่อกับ AI Service (Google Gemini)</p>
                     </div>
 
                     <form onSubmit={handleSave} className="p-6 space-y-6">
@@ -300,8 +325,8 @@ export default function SettingsPage() {
                             </button>
 
                             {testResult && (
-                                <div className={`mt-4 p-4 rounded-md ${testResult.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-                                    <h4 className={`text-sm font-bold ${testResult.success ? 'text-green-800' : 'text-red-800'}`}>
+                                <div className={`mt-4 p-4 rounded-xl ${testResult.success ? 'bg-green-50 border border-green-100' : 'bg-red-50 border border-red-100'}`}>
+                                    <h4 className={`text-sm font-semibold ${testResult.success ? 'text-green-800' : 'text-red-800'}`}>
                                         {testResult.success ? '✅ การเชื่อมต่อสำเร็จ' : '❌ การเชื่อมต่อล้มเหลว'}
                                     </h4>
                                     <p className={`mt-1 text-sm whitespace-pre-wrap ${testResult.success ? 'text-green-700' : 'text-red-700'}`}>
@@ -322,11 +347,11 @@ export default function SettingsPage() {
                             </div>
                         )}
 
-                        <div className="flex justify-end pt-4">
+                        <div className="flex justify-end pt-6">
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
+                                className="inline-flex justify-center rounded-xl border border-transparent bg-indigo-600 py-3 px-8 text-sm font-semibold text-white shadow-lg hover:bg-indigo-700 transition-all active:scale-95 disabled:opacity-50"
                             >
                                 {saving ? "กำลังบันทึก..." : "บันทึกการตั้งค่า"}
                             </button>
@@ -335,10 +360,10 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Backup & Restore Section */}
-                <div className="mt-8 bg-white shadow rounded-lg overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-                        <h2 className="text-lg font-medium text-gray-900">Backup & Restore</h2>
-                        <p className="text-sm text-gray-600">จัดการข้อมูลสำรองของระบบ</p>
+                <div className="mt-10 bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-200">
+                    <div className="px-8 py-6 border-b border-gray-200 bg-gray-50/50">
+                        <h2 className="text-xl font-semibold text-gray-900 tracking-tight">Backup & Restore</h2>
+                        <p className="text-sm text-gray-500">จัดการความปลอดภัยและข้อมูลสำรอง</p>
                     </div>
 
                     <div className="p-6 space-y-6">
@@ -421,6 +446,55 @@ export default function SettingsPage() {
                                         )}
                                     </button>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {/* Data Maintenance Section */}
+                <div className="mt-10 mb-12 bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-200">
+                    <div className="px-8 py-6 border-b border-gray-200 bg-red-50/30">
+                        <h2 className="text-xl font-semibold text-gray-900 tracking-tight">Data Maintenance</h2>
+                        <p className="text-sm text-gray-500">จัดการข้อมูลที่ผิดปกติในระบบ</p>
+                    </div>
+
+                    <div className="p-6 space-y-6">
+                        <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg border border-orange-100 mb-6">
+                            <div className="max-w-[70%]">
+                                <h3 className="text-sm font-semibold text-orange-900">ลบรายการธุรกรรมที่ไม่มีโปรเจกต์ (Clean Orphans)</h3>
+                                <p className="text-xs text-orange-700 mt-1">ลบข้อมูล Transactions ใน Database ที่ไม่ได้เชื่อมโยงกับโปรเจกต์ใดๆ เพื่อลดภาระและป้องกันข้อผิดพลาด</p>
+                            </div>
+                            <button
+                                onClick={handleCleanTransactions}
+                                disabled={cleaning}
+                                className="px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-md hover:bg-orange-700 flex items-center gap-2 disabled:opacity-50 shadow-sm transition-all active:scale-95"
+                            >
+                                {cleaning ? 'กำลังลบ...' : 'Clean Transactions'}
+                            </button>
+                        </div>
+
+                        <div className="border-t border-gray-200 pt-6">
+                            <h3 className="text-sm font-semibold text-gray-900 mb-2">บริการจัดการถังขยะอัตโนมัติ (Auto-Purge)</h3>
+                            <p className="text-xs text-gray-500 mb-4">ตั้งค่าระยะเวลาก่อนที่โปรเจกต์ในถังขยะจะถูกลบถาวรโดยอัตโนมัติ</p>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                {[
+                                    { label: '30 วัน', value: 30 },
+                                    { label: '90 วัน', value: 90 },
+                                    { label: '6 เดือน', value: 180 },
+                                    { label: '1 ปี', value: 365 }
+                                ].map((option) => (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={() => setAutoPurgeDays(option.value)}
+                                        className={`py-2.5 px-4 text-sm font-medium rounded-xl border transition-all ${autoPurgeDays === option.value
+                                                ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                                : 'bg-white border-gray-200 text-gray-700 hover:border-indigo-300'
+                                            }`}
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
                             </div>
                         </div>
                     </div>

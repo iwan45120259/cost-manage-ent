@@ -15,6 +15,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { generateNextProjectCode } from "./generate_project_code";
+import { triggerEmail } from "./email";
 
 // --- User & Role Management ---
 
@@ -51,6 +52,15 @@ export const createUserProfile = async (uid: string, email: string, displayName:
                 role,
                 createdAt: serverTimestamp()
             });
+
+            // Trigger Email to Admin if role is pending
+            if (role === 'pending') {
+                triggerEmail('nateetorn@gmail.com', 'new-user-admin', {
+                    userEmail: email,
+                    userName: displayName
+                });
+            }
+
             return role;
         }
         return userDoc.data()?.role;
@@ -70,6 +80,12 @@ export const getAllUsers = async () => {
     return querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
 };
 
+export const getUsersByRoles = async (roles: string[]) => {
+    const q = query(collection(db, "users"), where("role", "in", roles));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as any));
+};
+
 export const getUser = async (uid: string) => {
     const docRef = doc(db, "users", uid);
     const docSnap = await getDoc(docRef);
@@ -87,7 +103,21 @@ export const getUser = async (uid: string) => {
 
 export const updateUserRole = async (uid: string, newRole: string) => {
     const userRef = doc(db, "users", uid);
+
+    // Get current user data to see if we are approving them
+    const userDoc = await getDoc(userRef);
+    const oldRole = userDoc.data()?.role;
+    const userEmail = userDoc.data()?.email;
+    const userName = userDoc.data()?.displayName;
+
     await updateDoc(userRef, { role: newRole });
+
+    // Trigger Email to User if approved (transition from pending to anything else)
+    if (oldRole === 'pending' && newRole !== 'pending' && userEmail) {
+        triggerEmail(userEmail, 'user-approved', {
+            userName: userName || 'User'
+        });
+    }
 };
 
 // --- Projects ---
@@ -105,7 +135,8 @@ export const createProject = async (projectData: any, userData: { uid: string, d
             ownerName: userData.displayName || "Unknown",
             ownerEmail: userData.email || "Unknown",
             createdAt: serverTimestamp(),
-            status: "draft"
+            status: "draft",
+            isDeleted: false
         });
         return docRef.id;
     } catch (error) {
@@ -115,13 +146,14 @@ export const createProject = async (projectData: any, userData: { uid: string, d
 };
 
 export const getProjects = async () => {
-    // In a real app, might want to filter by user or show all depending on role
-    // For Finance, show all. For Owner, maybe only theirs? 
-    // Requirement says: Finance view all. Owner view/edit. 
-    // We will fetch all for now and filter in UI or refinement.
-    const q = query(collection(db, "projects"), orderBy("createdAt", "desc"));
+    const q = query(
+        collection(db, "projects"),
+        orderBy("createdAt", "desc")
+    );
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return querySnapshot.docs
+        .map(doc => ({ id: doc.id, ...doc.data() }))
+        .filter((project: any) => project.isDeleted !== true);
 };
 
 export const getProjectById = async (id: string) => {
@@ -204,6 +236,66 @@ export const deleteProjectCascade = async (id: string): Promise<void> => {
 
     // 3. Delete the project
     await deleteDoc(doc(db, "projects", id));
+};
+
+/**
+ * Soft delete a project (move to trash)
+ */
+export const softDeleteProject = async (id: string, deletedByUid?: string, deletedByEmail?: string): Promise<void> => {
+    const docRef = doc(db, "projects", id);
+    await updateDoc(docRef, {
+        isDeleted: true,
+        deletedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        deletedBy: deletedByUid || "",
+        deletedByEmail: deletedByEmail || ""
+    });
+};
+
+/**
+ * Restore a project from trash
+ */
+export const restoreProject = async (id: string): Promise<void> => {
+    const docRef = doc(db, "projects", id);
+    await updateDoc(docRef, {
+        isDeleted: false,
+        deletedAt: null,
+        updatedAt: serverTimestamp()
+    });
+};
+
+/**
+ * Get all deleted projects (trash bin)
+ */
+export const getDeletedProjects = async () => {
+    try {
+        const q = query(collection(db, "projects"));
+        const querySnapshot = await getDocs(q);
+        return querySnapshot.docs
+            .map(doc => ({ id: doc.id, ...doc.data() }))
+            .filter((project: any) => project.isDeleted === true)
+            .sort((a: any, b: any) => {
+                const dateA = a.deletedAt?.toDate ? a.deletedAt.toDate() : (a.deletedAt?.seconds ? new Date(a.deletedAt.seconds * 1000) : new Date(0));
+                const dateB = b.deletedAt?.toDate ? b.deletedAt.toDate() : (b.deletedAt?.seconds ? new Date(b.deletedAt.seconds * 1000) : new Date(0));
+                return dateB.getTime() - dateA.getTime();
+            });
+    } catch (error) {
+        console.error("Error fetching deleted projects:", error);
+        return [];
+    }
+};
+
+
+/**
+ * Delete all payouts for a specific project
+ */
+export const deletePayoutsByProjectId = async (projectId: string): Promise<void> => {
+    const payoutsQuery = query(collection(db, "payouts"), where("projectId", "==", projectId));
+    const payoutsSnapshot = await getDocs(payoutsQuery);
+    const payoutDeletePromises = payoutsSnapshot.docs.map(doc =>
+        deleteDoc(doc.ref)
+    );
+    await Promise.all(payoutDeletePromises);
 };
 
 // Keep old function for backward compatibility (but use new one)
@@ -313,7 +405,37 @@ export const createPayouts = async (projectId: string, projectName: string, payo
             createdAt: serverTimestamp()
         });
     }
-};
+
+    // Trigger Email Notification to Finance and Super Admin
+    try {
+        // Only notify for payouts with an actual amount
+        const activePayouts = payouts.filter(p => (Number(p.totalAmount) || 0) > 0);
+
+        if (activePayouts.length === 0) {
+            return;
+        }
+
+        const admins = await getUsersByRoles(['super_admin', 'finance']);
+
+        // Group payouts by payee for the email
+        const payoutSummary = activePayouts.map(p => `- ${p.payeeName}: ${Number(p.totalAmount).toLocaleString()} บาท`).join('\n');
+        const totalAmount = activePayouts.reduce((sum, p) => sum + Number(p.totalAmount), 0);
+
+        // Send to each admin/finance user
+        for (const admin of admins) {
+            if (admin.email) {
+                await triggerEmail(admin.email, 'payout-alert', {
+                    projectName,
+                    payoutSummary,
+                    payoutCount: activePayouts.length,
+                    totalAmount
+                });
+            }
+        }
+    } catch (error) {
+        console.error("Error triggering payout emails:", error);
+    }
+}
 
 // For backup import - preserve original status
 export const createPayoutsPreserveStatus = async (projectId: string, projectName: string, payouts: any[]) => {
@@ -348,6 +470,27 @@ export const updatePayoutStatus = async (payoutId: string, status: string, slipU
     if (status === 'completed') updateData.paidAt = serverTimestamp();
 
     await updateDoc(docRef, updateData);
+
+    // Trigger Email Notification to Payee if status is completed
+    if (status === 'completed') {
+        try {
+            const payoutDoc = await getDoc(docRef);
+            if (payoutDoc.exists()) {
+                const payoutData = payoutDoc.data();
+                // Send email only if we have an email address
+                if (payoutData.payeeEmail) {
+                    await triggerEmail(payoutData.payeeEmail, 'payout-completed', {
+                        userName: payoutData.payeeName,
+                        projectName: payoutData.projectName,
+                        amount: payoutData.totalAmount,
+                        slipUrl: slipUrl || payoutData.slipUrl
+                    });
+                }
+            }
+        } catch (error) {
+            console.error("Error triggering payout completed email:", error);
+        }
+    }
 };
 
 export const checkAndCompleteProject = async (projectId: string) => {
@@ -544,6 +687,7 @@ export async function importProjects(projects: ImportProjectData[]): Promise<Imp
 export interface SystemSettings {
     geminiApiKey?: string;
     geminiModel?: string; // e.g. "gemini-1.5-flash"
+    autoPurgeDays?: number; // e.g. 30, 90, 180, 365
     updatedAt?: any;
     updatedBy?: string;
 }

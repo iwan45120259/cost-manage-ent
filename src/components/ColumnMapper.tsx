@@ -103,9 +103,9 @@ export default function ColumnMapper({ fileColumns, sampleData, onMappingComplet
     };
 
     return (
-        <div className="bg-white shadow rounded-lg p-6">
-            <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-medium text-gray-900">จับคู่คอลัมน์ (Column Mapping)</h2>
+        <div className="bg-white shadow-xl border border-gray-200 rounded-2xl p-8 mb-6">
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-semibold text-gray-900 tracking-tight">จับคู่คอลัมน์ (Column Mapping)</h2>
                 <div className="flex gap-4">
                     <button
                         onClick={handleAutoMap}

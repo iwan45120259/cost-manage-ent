@@ -15,15 +15,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     // Load theme from localStorage on mount
     useEffect(() => {
         const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-        if (savedTheme) {
-            setTheme(savedTheme);
-            document.documentElement.setAttribute("data-theme", savedTheme);
+        const initialTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+        setTheme(initialTheme);
+        document.documentElement.setAttribute("data-theme", initialTheme);
+        if (initialTheme === "dark") {
+            document.documentElement.classList.add("dark");
         } else {
-            // Check system preference
-            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-            const initialTheme = prefersDark ? "dark" : "light";
-            setTheme(initialTheme);
-            document.documentElement.setAttribute("data-theme", initialTheme);
+            document.documentElement.classList.remove("dark");
         }
         setMounted(true);
     }, []);
@@ -33,6 +32,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         setTheme(newTheme);
         localStorage.setItem("theme", newTheme);
         document.documentElement.setAttribute("data-theme", newTheme);
+        if (newTheme === "dark") {
+            document.documentElement.classList.add("dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+        }
     };
 
     // Prevent flash of unstyled content
